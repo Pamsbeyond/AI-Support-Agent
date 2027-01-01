@@ -30,7 +30,10 @@ Business Information:
 """
 
 def ask_gemini(user_message):
-    url = f"https://googleapis.com{API_KEY}"
+    host = "googleapis.com"
+    path = "v1beta/models/gemini-2.5-flash:generateContent"
+    url = f"https://{host}/{path}?key={API_KEY}"
+
     headers = {"Content-Type": "application/json"}
     data = {
         "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
