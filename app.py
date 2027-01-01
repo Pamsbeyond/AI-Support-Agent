@@ -1,13 +1,12 @@
 import streamlit as st
-from google import genai
-from google.genai import types
+import requests
 
 st.set_page_config(page_title="AI Customer Support Agent", page_icon="🤖")
 
 st.title("🤖 24/7 AI Sales & Support Assistant")
 st.caption("Powered by Google Gemini | Instant Automated Customer Replies")
 
-client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+API_KEY = st.secrets["GEMINI_API_KEY"]
 
 BUSINESS_INFO = """
 Business Name: BrightSmile Dental Clinic (Austin, Texas)
@@ -30,6 +29,21 @@ Business Information:
 {BUSINESS_INFO}
 """
 
+def ask_gemini(user_message):
+    url = f"https://googleapis.com{API_KEY}"
+    headers = {"Content-Type": "application/json"}
+    data = {
+        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"parts": [{"text": user_message}]}],
+        "generationConfig": {"temperature": 0.3}
+    }
+    response = requests.post(url, headers=headers, json=data)
+    result = response.json()
+    if "candidates" in result:
+        return result["candidates"][0]["content"]["parts"][0]["text"]
+    else:
+        return f"Error: {result}"
+
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {"role": "assistant", "content": "Hello! 👋 How can I help you today? Ask me about our services, pricing, or working hours!"}
@@ -44,16 +58,7 @@ if prompt := st.chat_input("Type your question here..."):
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT,
-            temperature=0.3,
-        ),
-    )
-
-    reply = response.text
+    reply = ask_gemini(prompt)
     st.session_state.messages.append({"role": "assistant", "content": reply})
     with st.chat_message("assistant"):
         st.markdown(reply)
