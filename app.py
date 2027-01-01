@@ -32,7 +32,7 @@ Business Information:
 def ask_gemini(user_message):
     sub = "generativelanguage"
     host = f"{sub}.googleapis.com"
-    path = "v1beta/models/gemini-2.5-flash:generateContent"
+    path = "v1beta/models/gemini-3.5-flash-lite:generateContent"
     url = f"https://{host}/{path}?key={API_KEY}"
 
     headers = {"Content-Type": "application/json"}
