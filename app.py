@@ -30,7 +30,8 @@ Business Information:
 """
 
 def ask_gemini(user_message):
-    host = "googleapis.com"
+    sub = "generativelanguage"
+    host = f"{sub}.googleapis.com"
     path = "v1beta/models/gemini-2.5-flash:generateContent"
     url = f"https://{host}/{path}?key={API_KEY}"
 
